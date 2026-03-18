@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  nginx-proxy:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - nginx-logs:/var/log/nginx
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - blog-network
+
+  frontend:
+    build: ./frontend
+    expose:
+      - "3000"
+    depends_on:
+      - backend
+    networks:
+      - blog-network
+
+  backend:
+    build: ./backend
+    expose:
+      - "5000"
+    environment:
+      - DB_HOST=database
+      - DB_USER=bloguser
+      - DB_PASSWORD=blogpass
+      - DB_NAME=blogdb
+    depends_on:
+      - database
+    networks:
+      - blog-network
+
+  database:
+    image: mysql:8.0
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpass
+      - MYSQL_DATABASE=blogdb
+      - MYSQL_USER=bloguser
+      - MYSQL_PASSWORD=blogpass
+    volumes:
+      - blog-data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - blog-network
+
+networks:
+  blog-network:
+
+volumes:
+  blog-data:
+  nginx-logs:

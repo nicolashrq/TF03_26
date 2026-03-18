@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <h1>Novo Post</h1>
+
+  <input id="title" placeholder="Título"><br>
+  <textarea id="content" placeholder="Conteúdo"></textarea><br>
+
+  <button onclick="criar()">Criar</button>
+
+  <script>
+    async function criar() {
+      const title = document.getElementById('title').value;
+      const content = document.getElementById('content').value;
+
+      try {
+        const res = await fetch('/api/posts', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ title, content })
+        });
+
+        const data = await res.json();
+        console.log(data);
+
+        alert("Post criado!");
+        window.location = "/";
+
+      } catch (err) {
+        console.error(err);
+        alert("Erro ao criar post");
+      }
+    }
+  </script>
+
+</body>
+</html>
